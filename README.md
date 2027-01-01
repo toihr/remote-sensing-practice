@@ -5,6 +5,7 @@ A collection of small, self-contained practice projects around satellite data an
 | Folder | Topic | Status |
 |---|---|---|
 | [`Cloud Prediction/`](Cloud%20Prediction) | 1-hour cloud nowcasting from MSG satellite cloud masks | Done |
+| [`Cloud Prediction UNet/`](Cloud%20Prediction%20UNet) | 1-hour cloud map forecast with a U-Net (PyTorch, Zarr) | Done |
 
 ## Setup
 
@@ -16,7 +17,8 @@ uv sync
 
 Reading the raw GRIB files additionally needs the [ECCODES](https://github.com/ecmwf/eccodes) library (required by `pygrib`).
 
-**Note on data:** raw satellite data is not part of this repository (data/ is git-ignored). The cloud mask files for Cloud Prediction take up about 20 GB. Each practice describes how to obtain or regenerate what it needs.
+**Note on data:** raw satellite data is **not** part of this repository (`data/` is git-ignored). The cloud mask files for `Cloud Prediction` take up about 20 GB. Each practice describes how to obtain or regenerate what it needs.
+
 ---
 
 ## Cloud Prediction
@@ -28,7 +30,7 @@ Reading the raw GRIB files additionally needs the [ECCODES](https://github.com/e
 **Approach:** start from a persistence baseline ("it stays as it is") and add features step by step: cloud fraction in rings around the site, directional sectors, trends and time of day. Logistic regression, random forest and gradient boosting are compared with a chronological train/test split.
 
 **Main findings**
-- The best model beat persistence by about 4 percentage points at a 1-hour lead time.
+- The best model beats persistence by about 4 percentage points at a 1-hour lead time.
 - Random forest and gradient boosting are no better than logistic regression, so the features are the limiting factor, not the model.
 - The advantage is largest around 1 h, when clouds from within roughly 10-60 km arrive at the site. Beyond that the 41 × 41 window is too small.
 
@@ -48,7 +50,7 @@ EUMETSAT_KEY=...
 EUMETSAT_SECRET=...
 ```
 
-**2. Download.** The download of roughly 5000 GRIB files is slow, so it ran overnight in a Docker container on a NAS with the [`eumdac`](https://pypi.org/project/eumdac/) command-line tool (`docker-compose.yml` and the full command are documented in `prepare data.ipynb`). The same download can be run locally with [`download.bash`](Cloud%20Prediction/download.bash):
+**2. Download.** The download of roughly 5800 GRIB files is slow, so it ran overnight in a Docker container on a NAS with the [`eumdac`](https://pypi.org/project/eumdac/) command-line tool (`docker-compose.yml` and the full command are documented in `prepare data.ipynb`). The same download can be run locally with [`download.bash`](Cloud%20Prediction/download.bash):
 
 ```bash
 uv run eumdac download \

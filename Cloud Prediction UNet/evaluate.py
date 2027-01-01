@@ -68,14 +68,17 @@ print(f"{len(t_test)} test samples from {times[t_test[0]]} to {times[t_test[-1]]
 print(table.round(4).to_string())
 table.round(4).to_csv("results.csv")
 
-# Example for the README: the test sample whose cloud field changes most
-i = int(np.abs(now - truth).mean((1, 2)).argmax())
-panels = {"Now": now[i], "U-Net: probability in 1 h": prob[i], "Observed in 1 h": truth[i]}
-fig, axes = plt.subplots(1, 3, figsize=(12, 4.2), layout="constrained")
-for ax, (title, data) in zip(axes, panels.items()):
-    image = ax.imshow(data, origin="lower", cmap="Blues_r", vmin=0, vmax=1)
-    ax.plot(SITE, SITE, "r+", ms=10)
-    ax.set(title=title, xticks=[], yticks=[])
+# Examples for the README: a typical test sample and the one that changes most
+change = np.abs(now - truth).mean((1, 2))
+order = change.argsort()
+examples = {"Typical change": order[len(order) // 2], "Largest change": order[-1]}
+fig, axes = plt.subplots(2, 3, figsize=(12, 8), layout="constrained")
+for row, (label, i) in zip(axes, examples.items()):
+    panels = {"Now": now[i], "U-Net: probability in 1 h": prob[i], "Observed in 1 h": truth[i]}
+    for ax, (title, data) in zip(row, panels.items()):
+        image = ax.imshow(data, origin="lower", cmap="Blues_r", vmin=0, vmax=1)
+        ax.plot(SITE, SITE, "r+", ms=10)
+        ax.set(title=title, xticks=[], yticks=[])
+    row[0].set_ylabel(f"{label}\n{times[t_test[i]].astype('datetime64[m]')} UTC")
 fig.colorbar(image, ax=axes, label="Cloud (1 = cloudy)")
-fig.suptitle(f"{times[t_test[i]].astype('datetime64[m]')} UTC")
 fig.savefig("example.png", dpi=150)

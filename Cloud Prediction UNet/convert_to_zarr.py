@@ -1,6 +1,6 @@
 """Cut a 128 x 128 window out of the MSG cloud mask GRIB files and store it as Zarr.
 
-Runs on Linux, in WSL or in Docker (see docker-compose.yml). pygrib has no Windows wheels.
+Runs on Linux, in WSL or in a Docker container. pygrib has no Windows wheels.
 Usage: python convert_to_zarr.py <folder with .grb files> <output.zarr>
 """
 import sys
