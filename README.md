@@ -16,8 +16,7 @@ uv sync
 
 Reading the raw GRIB files additionally needs the [ECCODES](https://github.com/ecmwf/eccodes) library (required by `pygrib`).
 
-**Note on data:** the raw satellite data can be several hundred GB and is **not** part of this repository (`data/` is git-ignored). Each practice describes how to obtain or regenerate what it needs.
-
+**Note on data:** raw satellite data is not part of this repository (data/ is git-ignored). The cloud mask files for Cloud Prediction take up about 20 GB. Each practice describes how to obtain or regenerate what it needs.
 ---
 
 ## Cloud Prediction
