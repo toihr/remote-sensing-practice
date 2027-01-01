@@ -28,7 +28,7 @@ Reading the raw GRIB files additionally needs the [ECCODES](https://github.com/e
 **Approach:** start from a persistence baseline ("it stays as it is") and add features step by step: cloud fraction in rings around the site, directional sectors, trends and time of day. Logistic regression, random forest and gradient boosting are compared with a chronological train/test split.
 
 **Main findings**
-- The best models beat persistence by about 4 percentage points at a 1-hour lead time.
+- The best model beat persistence by about 4 percentage points at a 1-hour lead time.
 - Random forest and gradient boosting are no better than logistic regression, so the features are the limiting factor, not the model.
 - The advantage is largest around 1 h, when clouds from within roughly 10-60 km arrive at the site. Beyond that the 41 × 41 window is too small.
 

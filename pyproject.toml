@@ -7,10 +7,20 @@ dependencies = [
     "ipykernel>=7.3.0",
     "matplotlib>=3.11.2",
     "numpy>=2.5.3",
+    "pandas>=3.0.6",
     "pillow>=12.3.0",
     "pygrib>=2.1.8",
     "pympler>=1.1",
     "python-dotenv>=1.2.3",
     "scikit-learn==1.9.1",
+    "torch>=2.16.0",
     "xarray>=2026.9.0",
+    "zarr>=3.5.0",
 ]
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
