@@ -2,46 +2,23 @@
 
 Extends [`Cloud Prediction`](../Cloud%20Prediction) from a single site to a map: a small U-Net gets the last four MSG cloud masks (45 minutes) and predicts the cloud mask one hour ahead for a 128 x 128 pixel window around the site.
 
-## 1. Convert the GRIB files to Zarr
+## Setup
 
-**Raw data on the NAS:** adjust the data path in `docker-compose.yml`, run the container there and copy the resulting `clm_128.zarr` folder to `data/` in this folder.
+Run `uv sync` in the main folder. This installs everything, including the CPU version of PyTorch. Training took about 20 minutes on a desktop CPU (Ryzen 7 7700X). A GPU is used automatically if a matching PyTorch version is installed.
 
-```bash
-docker compose run --rm convert
-```
+## Run
 
-**Raw data available in WSL or Linux:** no container needed, `pygrib` installs directly (see step 2).
+Download the GRIB files as described in the [main README](../README.md), then run these commands in this folder:
 
 ```bash
-pip install pygrib
-python convert_to_zarr.py "../data/cloud-prediction/2025-05 to 06" data/clm_128.zarr
+uv run python convert_to_zarr.py "../data/cloud-prediction/2025-05 to 06" ../data/cloud-prediction/clm_128.zarr
+uv run python train.py ../data/cloud-prediction/clm_128.zarr
+uv run python evaluate.py ../data/cloud-prediction/clm_128.zarr
 ```
 
-## 2. Install (WSL2 with Ubuntu 24.04, Python 3.12, AMD GPU)
-
-```bash
-sudo apt install python3-venv
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-Install the Radeon software and then PyTorch into this environment with the [AMD instructions for WSL](https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/docs/install/installrad/wsl/howto_wsl.html), then:
-
-```bash
-pip install -r requirements.txt
-python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
-```
-
-Without a GPU everything also runs on the CPU, only slower.
-
-## 3. Train and evaluate
-
-```bash
-python train.py data/clm_128.zarr
-python evaluate.py data/clm_128.zarr
-```
-
-`evaluate.py` writes `results.csv` and `example.png`.
+- `convert_to_zarr.py` cuts out the window and stores it as a Zarr data cube with one chunk per day.
+- `train.py` saves the best model to `unet.pt`. The trained model is included in this repository.
+- `evaluate.py` writes `results.csv` and `example.png`.
 
 ## Method
 
@@ -61,11 +38,14 @@ python evaluate.py data/clm_128.zarr
 | Whole map | Persistence | 0.845 | 0.155 |
 | Whole map | **U-Net** | **0.880** | **0.087** |
 
-![Example forecast](example.png)
+![Example forecasts](example.png)
+
+Top: a test sample with a typical amount of change. Bottom: the sample with the largest change, where the model misses most of the new cloud. This happens shortly after sunrise, so part of it may come from the cloud mask itself switching from night to day detection. I have not checked this.
 
 - The U-Net beats persistence by 4.8 percentage points at the site and by 3.5 across the whole map.
 - At the site, its accuracy is only 0.7 points above logistic regression. With neighbouring time steps this similar, that is not a clear difference. The lower Brier score suggests better probabilities.
 - Validation loss stopped improving after 12 epochs, so more data is more promising than longer training.
+
 ## Limitations
 
 Two months of one season and one region. Neighbouring time steps are very similar, so the number of independent samples is much smaller than the number of files.

@@ -1,7 +1,7 @@
 # Secrets
 .env
 
-# Data (raw satellite files are hundreds of GB and are not versioned)
+# Data (raw satellite files are about 20 GB and are not versioned)
 data/
 
 # Python / environments
